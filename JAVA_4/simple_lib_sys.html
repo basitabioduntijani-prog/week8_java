@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Library</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 2em;
+      background-color: #f5f5f5;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      padding: 1em 2em;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .book-list {
+      margin-top: 1em;
+    }
+    .book-item {
+      padding: 0.5em;
+      border-bottom: 1px solid #ddd;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .book-item:last-child {
+      border-bottom: none;
+    }
+    .book-info {
+      flex: 1;
+    }
+    .book-actions button {
+      margin-left: 0.5em;
+    }
+    form {
+      margin-top: 1em;
+      display: flex;
+      gap: 0.5em;
+      flex-wrap: wrap;
+    }
+    form input, form select {
+      padding: 0.5em;
+      flex: 1;
+      min-width: 150px;
+    }
+    form button {
+      padding: 0.5em 1em;
+    }
+    .search {
+      margin-top: 1em;
+    }
+    .search input {
+      padding: 0.5em;
+      width: 70%;
+    }
+    .search button {
+      padding: 0.5em 1em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1> My Library Catalog</h1>
+
+    <div class="search">
+      <input type="text" id="searchAuthor" placeholder="Search by author…" />
+      <button id="btnSearch">Search</button>
+      <button id="btnShowAll">Show All</button>
+    </div>
+
+    <div class="book-list" id="bookList">
+      <!-- books will render here -->
+    </div>
+
+    <form id="addBookForm">
+      <input type="text" id="titleInput" placeholder="Title" required />
+      <input type="text" id="authorInput" placeholder="Author" required />
+      <input type="number" id="pagesInput" placeholder="Pages" required min="1" />
+      <select id="availableInput">
+        <option value="true">Available</option>
+        <option value="false">Checked Out</option>
+      </select>
+      <button type="submit">Add Book</button>
+    </form>
+  </div>
+
+  <script>
+    // your library data + logic
+    const library = [
+      { title: "1984", author: "George Orwell", pages: 328, available: true },
+      { title: "Brave New World", author: "Aldous Huxley", pages: 268, available: true },
+      { title: "Fahrenheit 451", author: "Ray Bradbury", pages: 194, available: true },
+      { title: "Animal Farm", author: "George Orwell", pages: 112, available: true }
+    ];
+
+    function renderLibrary(books) {
+      const listEl = document.getElementById("bookList");
+      listEl.innerHTML = "";  // clear
+      books.forEach(b => {
+        const item = document.createElement("div");
+        item.className = "book-item";
+        
+        const info = document.createElement("div");
+        info.className = "book-info";
+        info.textContent = `"${b.title}" by ${b.author}, ${b.pages} pages — ` +
+                           (b.available ? "Available" : "Checked out");
+        
+        const actions = document.createElement("div");
+        actions.className = "book-actions";
+        
+        const btn = document.createElement("button");
+        btn.textContent = b.available ? "Borrow" : "Return";
+        btn.disabled = !b.available && b.available === btn.textContent === "Borrow"; // optional disable logic
+        
+        btn.addEventListener("click", () => {
+          if (b.available) {
+            checkoutBook(b.title);
+          } else {
+            returnBook(b.title);
+          }
+          renderLibrary(library);
+        });
+        
+        actions.appendChild(btn);
+        item.append(info, actions);
+        listEl.appendChild(item);
+      });
+    }
+
+    function checkoutBook(title) {
+      const book = library.find(b => b.title === title);
+      if (!book) {
+        alert(`Book titled "${title}" not found.`);
+        return;
+      }
+      if (!book.available) {
+        alert(`Sorry — "${title}" is already checked out.`);
+        return;
+      }
+      book.available = false;
+      alert(`You checked out "${title}".`);
+    }
+
+    function returnBook(title) {
+      const book = library.find(b => b.title === title);
+      if (!book) {
+        alert(`Book titled "${title}" not found.`);
+        return;
+      }
+      if (book.available) {
+        alert(`"${title}" was not checked out.`);
+        return;
+      }
+      book.available = true;
+      alert(`You returned "${title}".`);
+    }
+
+    function findBooksByAuthor(author) {
+      return library.filter(b => b.author.toLowerCase().includes(author.toLowerCase()));
+    }
+
+    document.getElementById("btnSearch").addEventListener("click", () => {
+      const author = document.getElementById("searchAuthor").value.trim();
+      if (author === "") {
+        renderLibrary(library);
+      } else {
+        const results = findBooksByAuthor(author);
+        renderLibrary(results);
+      }
+    });
+    document.getElementById("btnShowAll").addEventListener("click", () => {
+      renderLibrary(library);
+    });
+
+    document.getElementById("addBookForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const title = document.getElementById("titleInput").value.trim();
+      const author = document.getElementById("authorInput").value.trim();
+      const pages = parseInt(document.getElementById("pagesInput").value, 10);
+      const available = document.getElementById("availableInput").value === "true";
+      library.push({ title, author, pages, available });
+      renderLibrary(library);
+      event.target.reset();
+    });
+
+    // initial render
+    renderLibrary(library);
+  </script>
+</body>
+</html>
